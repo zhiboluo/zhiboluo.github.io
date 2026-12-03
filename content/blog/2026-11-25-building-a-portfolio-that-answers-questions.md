@@ -2,7 +2,7 @@
 title: "Building a portfolio that answers questions"
 description: "A personal portfolio where a visitor pastes a job description, gets a tailored resume, and then chats with an AI that answers from structured entries about my experience."
 date: 2026-11-25
-updated: 2026-11-25
+updated: 2026-12-02
 tags: [project, ai-agents, rag]
 publish: true
 ---
@@ -45,7 +45,7 @@ The front end is Next.js with React and Tailwind: a page for the resume, a page 
 
 Every capability extends one small base class, so a new tool is a new agent plus a new page. The design lists more plugins than I built: voice control, a router between agents, document Q&A and permission tiers exist on paper, and only the resume and interview agents exist in code.
 
-Free model first keeps a demo cheap. Context added only to the last message keeps the history clean. A cache keyed on the job description saves model calls.
+Three choices keep it cheap and tidy: the free model goes first, retrieved context is added only to the last message so the history stays clean, and a cache keyed on the job description saves model calls.
 
 Where it's thin is everything around the happy path. The normal flows are built, the failure paths are only partly handled, and there are no automated tests. More on that below.
 
@@ -53,16 +53,16 @@ Where it's thin is everything around the happy path. The normal flows are built,
 
 I split the work into phases. A builder agent kept a memory bank of decisions, changes and open issues, and after each phase another AI agent reviewed the result against the plan.
 
-That worked until it didn't. One review scored a phase at 67% because it had graded two tasks nobody asked for, tests and retry logic. A second pass against the actual request corrected the score to 100% of what I'd asked for. A later review compared 36 planned polish items with the code and found 29 done and 7 skipped, each with a file as evidence.
+That mostly worked. One review scored a phase at 67% because it had graded two tasks nobody asked for, tests and retry logic. A second pass against the actual request corrected the score to 100% of what I'd asked for. A later review compared 36 planned polish items with the code and found 29 done and 7 skipped, each with a file as evidence.
 
-The same story shows the weakness. Nobody had asked for tests, so there are no automated ones, even though the builder's own rules say to keep coverage above 80%. I tested it by hand. A rule that nothing checks is just a wish.
+The same episode shows a weakness. Nobody had asked for tests, so there are no automated ones, even though the builder's own rules say to keep coverage above 80%. I tested it by hand.
 
 ## What's next
 
-- **Automated tests.** There are none. This comes first.
-- **Smaller problems I found by running the backend against fake providers.** A model that fails halfway through an answer can leave a partial answer followed by a second one. A failed chat can be saved as an empty reply. The search endpoint should cap what it returns and sit behind some access control. None of these is fixed yet.
-- **Public deployment, and the planned extras:** voice control and the other tools in the design.
-- **Measuring the answers.** "Use only the provided experience" is an instruction to a model, not a guarantee, and I haven't measured how well it holds.
+- Automated tests. There are none, and this comes first.
+- Smaller problems I found by running the backend against fake providers. A model that fails halfway through an answer can leave a partial answer followed by a second one. A failed chat can be saved as an empty reply. The search endpoint should cap what it returns and sit behind some access control. None of these is fixed yet.
+- Public deployment, and the planned extras: voice control and the other tools in the design.
+- Measuring the answers. "Use only the provided experience" is an instruction to a model, not a guarantee, and I haven't measured how well it holds.
 
 ## What I took from it
 

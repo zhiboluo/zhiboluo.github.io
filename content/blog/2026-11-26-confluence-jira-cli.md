@@ -2,6 +2,7 @@
 title: "Two command-line tools that let an AI agent work with Jira and Confluence"
 description: "Why I wrapped the Jira and Confluence APIs in small command-line tools for an AI coding agent when MCP servers weren't available to me, how the write safety works, and what I found when I tested them offline."
 date: 2026-11-26
+updated: 2026-12-02
 tags: [project, ai-agents, python]
 publish: true
 ---
@@ -43,18 +44,18 @@ When I reviewed them for this post, I didn't contact any real server. I ran the 
 
 What held up:
 
-- **The dry run works.** I ran `--explain` on all 16 commands that write, and none of them made a request. Delete without `--confirm` made none either.
-- **The agent format is what it says.** One line per issue, with the key, status, assignee and summary.
-- **The rate limiter spaces requests correctly.** Five calls took one second, which is four gaps of a quarter second.
+- The dry run works. I ran `--explain` on all 16 commands that write, and none of them made a request. Delete without `--confirm` made none either.
+- The agent format is what it says. One line per issue, with the key, status, assignee and summary.
+- The rate limiter spaces requests correctly. Five calls took one second, which is four gaps of a quarter second.
 
 What didn't:
 
-- **The safeguard is a request, not a lock.** `--explain` is optional. A caller that skips it writes straight away, and the docs only say "use --explain first". For an agent, that is a convention and nothing more.
-- **A partial failure looks like a success.** The bulk status command swallows errors. When one of three updates failed, it printed "Updated 2/3" and exited with code 0, and it never said why. A script or an agent that checks the exit code sees a pass.
-- **Search breaks on a quote.** Queries are built with string formatting. A keyword containing an apostrophe produced a malformed query. It's my own token and my own queries, so the harm is a confusing error, but it shows the tool trusts its input.
-- **The retry never gives up.** When the Confluence server says "slow down", the tool waits as told and tries again, with no limit. With a server that always answered "slow down", my fake received 975 requests before Python's recursion limit stopped it. With a real server asking for a minute each time, that would be hours of waiting before it failed.
-- **No tests.** Neither tool has an automated test, and the dependencies aren't pinned.
-- **A lot of paper.** The Confluence tool has about 800 lines of code and 14 markdown files of guides and status notes. The Jira one has demo and recording scripts besides its docs.
+- The safeguard is a request, not a lock. `--explain` is optional. A caller that skips it writes straight away, and the docs only say "use --explain first". For an agent, that is a convention and nothing more.
+- A partial failure looks like a success. The bulk status command swallows errors. When one of three updates failed, it printed "Updated 2/3" and exited with code 0, and it never said why. A script or an agent that checks the exit code sees a pass.
+- Search breaks on a quote. Queries are built with string formatting. A keyword containing an apostrophe produced a malformed query. It's my own token and my own queries, so the harm is a confusing error, but it shows the tool trusts its input.
+- The retry never gives up. When the Confluence server says "slow down", the tool waits as told and tries again, with no limit. With a server that always answered "slow down", my fake received 975 requests before Python's recursion limit stopped it. With a real server asking for a minute each time, that would be hours of waiting before it failed.
+- No tests. Neither tool has an automated test, and the dependencies aren't pinned.
+- A lot of paper. The Confluence tool has about 800 lines of code and 14 markdown files of guides and status notes. The Jira one has demo and recording scripts besides its docs.
 
 I didn't test against real Jira or Confluence, so I can't say how the tools behave on real errors, large results or permissions. That the tools worked in daily use comes from my own use.
 

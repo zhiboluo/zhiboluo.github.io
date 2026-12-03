@@ -2,6 +2,7 @@
 title: "Asking five AI assistants the same question"
 description: "A small command-line tool that sends one idea to five AI chat sites at once, waits for every answer, and saves them side by side so I can compare them."
 date: 2026-11-25
+updated: 2026-12-02
 tags: [project, ai-agents, automation]
 publish: true
 ---
@@ -34,13 +35,13 @@ I used the browser instead of the providers' APIs on purpose. I already have log
 
 Each site is described in a config file: its address, a few page selectors that say where to type, where to click and where the answer appears, and some timing values. The code has no per-site branches. Adding a sixth assistant should be a new block of config, and fixing one that changed its page is usually an edit to a selector. Not always: the scraper has some fallbacks for page shapes I met, so a big layout change could need a code edit.
 
-The waiting logic is the part I thought about most. Answers stream in, so there's no single moment where a page says it's done. The tool polls each page once a second and treats an answer as finished when its text has stopped changing for three checks in a row. If the text is still short, under a configurable minimum, it waits for ten checks instead, so a "thinking" placeholder isn't mistaken for the answer.
+I thought most about the waiting logic. Answers stream in, so there's no single moment where a page says it's done. The tool polls each page once a second and treats an answer as finished when its text has stopped changing for three checks in a row. If the text is still short, under a configurable minimum, it waits for ten checks instead, so a "thinking" placeholder isn't mistaken for the answer.
 
 When a site finishes, the tool collects the whole conversation, not just the last message. Some of these pages only keep the messages near the screen in the page, so it scrolls from top to bottom in steps and gathers what it sees, then puts the messages back in order. After that it keeps the browser open and re-reads every few seconds until I close it. If I carry on the conversation, the follow-ups end up in the files as well.
 
 ## Design choices
 
-Config over code, for the reason above. A visible browser over headless, so logins persist. A plain-text comparison prompt instead of a built-in summary step, so I choose which assistant writes the final answer and the tool stays small. The whole thing is five short Python modules and a config file, and it is about 600 lines of code.
+I kept site details in config, used a visible browser so the logins persist, and wrote the comparison as a plain-text prompt instead of a built-in summary step, so I choose which assistant writes the final answer and the tool stays small. The whole thing is five short Python modules and a config file, about 600 lines of code.
 
 ## Where it's thin
 
@@ -48,12 +49,12 @@ When I reviewed it for this post, the logic was run against fake pages and fake 
 
 Other things I found when I read it again with fresh eyes:
 
-- **There is no overall timeout.** The wait limit only counts checks where no answer has shown up at all. If an answer keeps changing, the tool waits forever.
-- **A short placeholder that never changes can be saved as the final answer.** Re-reading afterwards usually fixes it, but the first save is wrong.
-- **Identical messages collapse into one.** If I send "continue" twice, the second one disappears from the saved conversation.
-- **A failed provider is skipped quietly.** It's marked as an error in its file and left out of the comparison, which is what I want, but a provider that answers with nothing is kept in.
-- **Two config values do nothing.** The README says to tune one of them, and the code never reads it. The README also says tabs open in parallel, and in practice they open one after another with a short pause.
-- **There are no automated tests and no CI.** The checks above came from throwaway scripts, not a test suite.
+- There is no overall timeout. The wait limit only counts checks where no answer has shown up at all. If an answer keeps changing, the tool waits forever.
+- A short placeholder that never changes can be saved as the final answer. Re-reading afterwards usually fixes it, but the first save is wrong.
+- Identical messages collapse into one. If I send "continue" twice, the second one disappears from the saved conversation.
+- A failed provider is skipped quietly. It's marked as an error in its file and left out of the comparison, which is what I want, but a provider that answers with nothing is kept in.
+- Two config values do nothing. The README says to tune one of them, and the code never reads it. The README also says tabs open in parallel, and in practice they open one after another with a short pause.
+- There are no automated tests and no CI. The checks above came from throwaway scripts, not a test suite.
 
 ## A note on what this is
 
@@ -61,11 +62,11 @@ It drives the normal web pages of these services through my own logged-in browse
 
 ## What's next
 
-- **Tests.** A fake chat page and a test that runs the whole flow against it would cover most of the problems above.
-- **A real timeout and a fix for repeated messages.**
-- **Keeping session data out of version control.** The browser profile holds logins, so it belongs outside the repository.
-- **API mode for the providers that offer one,** with the browser as a fallback.
-- **Generating the final proposal itself.** The code comments promise this and nothing does it yet.
+- Tests. A fake chat page and a test that runs the whole flow against it would cover most of the problems above.
+- A real timeout and a fix for repeated messages.
+- Keeping session data out of version control. The browser profile holds logins, so it belongs outside the repository.
+- API mode for the providers that offer one, with the browser as a fallback.
+- Generating the final proposal itself. The code comments promise this and nothing does it yet.
 
 ## What I took from it
 

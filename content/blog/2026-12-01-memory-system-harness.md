@@ -2,6 +2,7 @@
 title: "Where should an AI agent's memory live?"
 description: "A layered memory design for AI coding agents on a small team, with the agent harness around it: which fact goes to which level, why one file per entry, and what I got wrong along the way."
 date: 2026-12-01
+updated: 2026-12-02
 tags: [project, ai-agents, memory]
 publish: true
 ---
@@ -43,13 +44,13 @@ Two rules keep this honest. The first match wins, and a fact never goes into two
 
 ## Decisions I'd defend
 
-**One file per entry.** My first memory kept five shared files and appended entries to them. For a team working on branches, I tested two people adding an entry on separate branches. The shared file conflicted. One file per entry merged cleanly. That is a measurement from my notes, on throwaway repositories. So I kept the layout and took only the ideas I liked from the old design: tags, links between entries, an index and a health check. So far only the tags and links are built.
+I chose one file per entry. My first memory kept five shared files and appended entries to them. For a team working on branches, I tested two people adding an entry on separate branches. The shared file conflicted. One file per entry merged cleanly. That is a measurement from my notes, on throwaway repositories. So I kept the layout and took only the ideas I liked from the old design: tags, links between entries, an index and a health check. So far only the tags and links are built.
 
-**A map of where things live, never a list of entries.** Entry lists for the built-in and server stores change without a commit, so a copy goes stale at once, and for a personal store it would also leak one person's inventory. The map describes the levels and how to read your own view of each.
+I keep a map of where things live, never a list of entries. Entry lists for the built-in and server stores change without a commit, so a copy goes stale at once, and for a personal store it would also leak one person's inventory. The map describes the levels and how to read your own view of each.
 
-**A warning when your clone is stale.** A teammate's new note reaches you only after a `git pull`, and nothing prompts it. A hook that runs at the start of a session checks when the clone last fetched and says so if it was a week ago. I considered pulling automatically and rejected it, because a surprise pull can be destructive.
+I also added a warning for stale clones. A teammate's new note reaches you only after a `git pull`, and nothing prompts it. A hook that runs at the start of a session checks when the clone last fetched and says so if it was a week ago. I considered pulling automatically and rejected it, because a surprise pull can be destructive.
 
-**Five rules for the entries**, which came from failures I found in an existing shared memory store before I used it: update an entry instead of appending a new snapshot (one subject there had fourteen); say whether an entry is still true; don't store a measurement without its population; don't duplicate what a skill or rule already says; and never store one person's standing preferences as "always apply", because anyone who loads them inherits them.
+The five rules for entries came from failures I found in an existing shared memory store before I used it: update an entry instead of appending a new snapshot (one subject there had fourteen); say whether an entry is still true; don't store a measurement without its population; don't duplicate what a skill or rule already says; and never store one person's standing preferences as "always apply", because anyone who loads them inherits them.
 
 ## The harness around it
 
@@ -57,21 +58,21 @@ Six agents, each with one job: a lead that routes work and writes the handoff, a
 
 How it's built:
 
-- **One script generates every agent config.** Prompts stay short and the substance sits in plain markdown rule files, so the team can review rules in a merge request instead of reading escaped JSON.
-- **Rules and steering are separate folders because they load differently.** Steering loads for every agent and can't be scoped. Rules load only when listed, so one agent's rules can reach that agent alone.
-- **Every path is repo-relative or home-relative**, and the setup script fails if it finds an absolute home path. Anyone can clone it anywhere.
-- **Every reply starts with a fixed marker line.** If it's missing, the reader knows the rules weren't loaded, usually because the context window overflowed and evicted them without warning.
-- **Tokens never go in command arguments**, because on a shared machine other users can read them in the process list.
+- One script generates every agent config. Prompts stay short and the substance sits in plain markdown rule files, so the team can review rules in a merge request instead of reading escaped JSON.
+- Rules and steering are separate folders because they load differently. Steering loads for every agent and can't be scoped. Rules load only when listed, so one agent's rules can reach that agent alone.
+- Every path is repo-relative or home-relative, and the setup script fails if it finds an absolute home path. Anyone can clone it anywhere.
+- Every reply starts with a fixed marker line. If it's missing, the reader knows the rules weren't loaded, usually because the context window overflowed and evicted them without warning.
+- Tokens never go in command arguments, because on a shared machine other users can read them in the process list.
 
 ## What was wrong or rough
 
 My notes record these, and I'd rather say them than leave them out.
 
-- **I was wrong once about memory writes.** An early note said the assistant had no way to write to its built-in memory. The cause was an agent whose tool list simply left the memory tool out. The note was wrong, and it was corrected with a dated correction instead of a quiet edit.
-- **Validation checks shape, not intent.** The assistant's config validator accepted a config that gave write access to the read-only reviewer. The generator's drift check is the real guard, and it is currently noisy for a formatting reason. A few hand-added blocks would also be wiped by a re-run.
-- **"Read-only" is behaviour, not a sandbox.** The shell allow and deny lists were enforced on the version I tested, but an allowed command can still write through a redirect or an output flag.
-- **Some setup doesn't travel with the repo.** Global edits to a person's home folder have to be repeated by each teammate, and the shared server needs per-machine values.
-- **The index is still written by hand.** I set the trigger for generating it, and for a health check, at a second writer or about fifteen to twenty entries. There are twenty now, so by that count the trigger is already met.
+- I was wrong once about memory writes. An early note said the assistant had no way to write to its built-in memory. The cause was an agent whose tool list simply left the memory tool out. The note was wrong, and it was corrected with a dated correction instead of a quiet edit.
+- Validation checks shape, not intent. The assistant's config validator accepted a config that gave write access to the read-only reviewer. The generator's drift check is the real guard, and it is currently noisy for a formatting reason. A few hand-added blocks would also be wiped by a re-run.
+- "Read-only" is behaviour, not a sandbox. The shell allow and deny lists were enforced on the version I tested, but an allowed command can still write through a redirect or an output flag.
+- Some setup doesn't travel with the repo. Global edits to a person's home folder have to be repeated by each teammate, and the shared server needs per-machine values.
+- The index is still written by hand. I set the trigger for generating it, and for a health check, at a second writer or about fifteen to twenty entries. There are twenty now, so by that count the trigger is already met.
 
 ## What I took from it
 

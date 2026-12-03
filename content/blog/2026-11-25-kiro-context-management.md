@@ -2,6 +2,7 @@
 title: "Giving an AI agent a memory made of markdown files"
 description: "How I made an AI coding agent remember decisions across sessions with a folder per agent, five markdown files and a set of shell scripts, what worked, what didn't hold up when I tested it, and why it is now legacy."
 date: 2026-11-25
+updated: 2026-12-02
 tags: [project, ai-agents, shell]
 publish: true
 ---
@@ -48,15 +49,15 @@ I rewrote it once along the way. An early version had around 37 scripts. When th
 
 ## What I found when I tested it
 
-When I reviewed it for this post, I ran the installer, the create, validate, migrate, search and git-sharing scripts in a copy, in a throwaway home directory, with a stand-in for the CLI. The counts in the README (14 scripts, 11 templates, 29 skills, 16 rules, 6 aliases) all came out right. The honest part is what the README says that the code doesn't do.
+When I reviewed it for this post, I ran the installer, the create, validate, migrate, search and git-sharing scripts in a copy, in a throwaway home directory, with a stand-in for the CLI. The counts in the README (14 scripts, 11 templates, 29 skills, 16 rules, 6 aliases) all came out right. The README also says some things the code doesn't do.
 
-- **The memory is a request, not a mechanism.** Nothing fills the memory files except the model, because the prompt asks it to. It worked for me, but that rested on the model doing it each time. The `sessions/` folder was empty after creating an agent, and the prompt sends session summaries to the memory folder instead, so as far as I can tell it's mostly unused.
-- **"RAG-based retrieval" was wrong.** The README says the resources field does retrieval. My own reference notes say that files loaded this way are always loaded into the context. Every session loads every memory file, and a growing memory costs tokens every time.
-- **Search was thinner than described.** Once an index exists, a text query matches entry titles, not their bodies. A word that appears only in the body of a decision was not found. The format examples inside the templates were indexed as four placeholder entries, and the tag index was empty even after I ran the metadata script.
-- **The defaults were generous.** Every template pre-approves shell commands and file writes, and eight of the eleven also approve AWS calls, for every agent created from them. That's convenient and it's the opposite of least privilege.
-- **Some of it was written for me.** Two of the six aliases point to agents I had made for myself, so on another machine they point at agents that don't exist.
-- **The installer needs a script marked deprecated.** It generates the shared rule files by running one from the `deprecated/` folder. Its header says version 3.0 while the README says 5.1, and the README says 23 scripts were retired while the folder's own note lists 19.
-- **No tests in the repository.** A set of test scripts exists on my disk, but git ignores the folder, and they drive the real CLI. I didn't run them.
+- The memory is a request, not a mechanism. Nothing fills the memory files except the model, because the prompt asks it to. It worked for me, but that rested on the model doing it each time. The `sessions/` folder was empty after creating an agent, and the prompt sends session summaries to the memory folder instead, so as far as I can tell it's mostly unused.
+- "RAG-based retrieval" was wrong. The README says the resources field does retrieval. My own reference notes say that files loaded this way are always loaded into the context. Every session loads every memory file, and a growing memory costs tokens every time.
+- Search was thinner than described. Once an index exists, a text query matches entry titles, not their bodies. A word that appears only in the body of a decision was not found. The format examples inside the templates were indexed as four placeholder entries, and the tag index was empty even after I ran the metadata script.
+- The defaults were generous. Every template pre-approves shell commands and file writes, and eight of the eleven also approve AWS calls, for every agent created from them. That's convenient and it's the opposite of least privilege.
+- Some of it was written for me. Two of the six aliases point to agents I had made for myself, so on another machine they point at agents that don't exist.
+- The installer needs a script marked deprecated. It generates the shared rule files by running one from the `deprecated/` folder. Its header says version 3.0 while the README says 5.1, and the README says 23 scripts were retired while the folder's own note lists 19.
+- No tests in the repository. A set of test scripts exists on my disk, but git ignores the folder, and they drive the real CLI. I didn't run them.
 
 I couldn't verify that it worked well day to day. That comes from my own use, and I haven't re-run it against the current CLI.
 

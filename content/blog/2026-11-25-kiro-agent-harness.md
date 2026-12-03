@@ -2,6 +2,7 @@
 title: "kiro-agent-harness: configuring a coding agent with plain files"
 description: "A pile of plain text files and shell scripts that configure a command-line coding agent: rules, roles, workflows and memory, installed by one script and checked by 170 automated checks."
 date: 2026-11-25
+updated: 2026-12-02
 tags: [project, ai-agents, automation]
 publish: true
 ---
@@ -16,7 +17,7 @@ Coding agents go wrong in boring, predictable ways, and this project goes after 
 
 So the goal was simple. Rules that always load, with a way to prove it. Roles with the least access each one needs. Workflows on demand. Memory that survives. A setup I can repeat.
 
-What it isn't: a new agent, or a way to force obedience. The rules are text a language model reads, and the model can ignore them. I only get a hard block where Kiro offers one.
+It isn't a new agent, and it can't force obedience: the rules are text a language model reads, and the model can ignore them. I only get a hard block where Kiro offers one.
 
 ## How it fits together
 
